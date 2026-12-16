@@ -1,0 +1,12 @@
+{
+  "name": "bai-01-http",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch server.ts",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "zod": "^4.0.0"
+  }
+}

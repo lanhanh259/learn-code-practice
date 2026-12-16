@@ -1,0 +1,29 @@
+# learn-code-practice
+
+Code thực hành của trang học. Mỗi bài một thư mục.
+
+| Thư mục | Bài |
+|---|---|
+| `01-http/` | HTTP |
+
+## Lấy code
+
+```bash
+git clone https://github.com/lanhanh259/learn-code-practice.git
+```
+
+Khi có bài mới, gõ trong thư mục `learn-code-practice`:
+
+```bash
+git pull
+```
+
+## Chạy bài 1
+
+Cần Node.js 22.18 trở lên.
+
+```bash
+cd 01-http
+npm install
+npm test
+```
