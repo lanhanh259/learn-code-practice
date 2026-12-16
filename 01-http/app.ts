@@ -46,6 +46,7 @@ export function createApp() {
       tasks.push(task);
       return send(res, 201, task);
     }
+    // Viết route DELETE ở dưới dòng này
 
     return send(res, 404, { error: "Không tìm thấy" });
   });
