@@ -5,6 +5,7 @@ Code thực hành của trang học. Mỗi bài một thư mục.
 | Thư mục | Bài |
 |---|---|
 | `01-http/` | HTTP |
+| `02-rest-api/` | REST API |
 
 ## Lấy code
 
@@ -24,6 +25,16 @@ Cần Node.js 22.18 trở lên.
 
 ```bash
 cd 01-http
+npm install
+npm test
+```
+
+## Chạy bài 2
+
+Cần Node.js 22.18 trở lên.
+
+```bash
+cd 02-rest-api
 npm install
 npm test
 ```
