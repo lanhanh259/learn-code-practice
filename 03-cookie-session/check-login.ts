@@ -44,8 +44,14 @@ test("POST /login", async (t) => {
     /^sid=[0-9a-zA-Z-]{16,}/,
     "session id phải dài và khó đoán, không dùng số đếm hay giờ (dùng randomUUID)",
   );
-  for (const attr of ["HttpOnly", "SameSite=Lax", "Path=/"]) {
-    assert.ok(cookie.includes(attr), `Set-Cookie thiếu thuộc tính ${attr}`);
+  // Tên thuộc tính không phân biệt hoa thường; SameSite=Lax hoặc Strict đều là bảo vệ hợp lệ
+  const attrs: [string, RegExp][] = [
+    ["HttpOnly", /;\s*httponly\s*(;|$)/i],
+    ["SameSite=Lax (hoặc SameSite=Strict)", /;\s*samesite=(lax|strict)\s*(;|$)/i],
+    ["Path=/", /;\s*path=\/\s*(;|$)/i],
+  ];
+  for (const [name, pattern] of attrs) {
+    assert.match(cookie, pattern, `Set-Cookie thiếu thuộc tính ${name}`);
   }
 
   const again = (await login(good))!;

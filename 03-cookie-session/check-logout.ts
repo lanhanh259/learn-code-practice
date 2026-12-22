@@ -54,8 +54,21 @@ test("POST /logout", async (t) => {
   assert.equal(out.status, 204, "đăng xuất khi có session thì trả 204");
   const cleared = out.headers.getSetCookie()[0];
   assert.ok(cleared, "logout phải gửi Set-Cookie để trình duyệt xóa cookie");
-  assert.match(cleared, /^sid=/, "Set-Cookie của logout phải nói về cookie sid");
-  assert.match(cleared, /Max-Age=0/, "Set-Cookie của logout phải có Max-Age=0");
+  assert.match(
+    cleared,
+    /^sid=;/,
+    "Set-Cookie của logout phải có giá trị sid rỗng (sid=;), không phải sid=<id>",
+  );
+  assert.match(
+    cleared,
+    /;\s*path=\/\s*(;|$)/i,
+    "Set-Cookie của logout phải có cùng Path=/ với lúc đăng nhập, nếu không trình duyệt không xóa cookie",
+  );
+  assert.match(
+    cleared,
+    /;\s*max-age=0\s*(;|$)/i,
+    "Set-Cookie của logout phải có Max-Age=0",
+  );
 
   const after = (await call(`${base}/me`, { headers: { Cookie: sid } }))!;
   assert.equal(
