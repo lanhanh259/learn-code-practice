@@ -7,6 +7,7 @@ Code thực hành của trang học. Mỗi bài một thư mục.
 | `01-http/` | HTTP |
 | `02-rest-api/` | REST API |
 | `03-cookie-session/` | Cookie và session |
+| `04-middleware/` | Middleware |
 
 ## Lấy code
 
@@ -46,6 +47,16 @@ Cần Node.js 22.18 trở lên.
 
 ```bash
 cd 03-cookie-session
+npm install
+npm test
+```
+
+## Chạy bài 4
+
+Cần Node.js 22.18 trở lên.
+
+```bash
+cd 04-middleware
 npm install
 npm test
 ```
