@@ -38,11 +38,34 @@ test("xóa việc", async (t) => {
     body: JSON.stringify({ title: "Học HTTP" }),
   });
 
-  const res = await fetch(url + "/1", { method: "DELETE" });
-  assert.equal(res.status, 204);
+  const remove = (id: string) =>
+    fetch(`${url}/${id}`, { method: "DELETE" });
+  assert.equal((await remove("1")).status, 204);
+  assert.equal((await remove("abc")).status, 400);
+  assert.equal((await remove("999")).status, 404);
 });
 
-test("GET một việc và PATCH (lời giải bài 2)", async (t) => {
+test("lấy một việc", async (t) => {
+  const server = createApp().listen(0);
+  t.after(() => server.close());
+  const url = `http://localhost:${(server.address() as AddressInfo).port}/tasks`;
+
+  await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title: "Học REST" }),
+  });
+
+  const res = await fetch(url + "/1");
+  assert.equal(res.status, 200);
+  const task = await res.json();
+  assert.equal(task.title, "Học REST");
+
+  assert.equal((await fetch(url + "/abc")).status, 400);
+  assert.equal((await fetch(url + "/999")).status, 404);
+});
+
+test("sửa việc", async (t) => {
   const server = createApp().listen(0);
   t.after(() => server.close());
   const url = `http://localhost:${(server.address() as AddressInfo).port}/tasks`;
@@ -51,22 +74,21 @@ test("GET một việc và PATCH (lời giải bài 2)", async (t) => {
   await fetch(url, {
     method: "POST",
     headers: json,
-    body: JSON.stringify({ title: "Học cookie" }),
+    body: JSON.stringify({ title: "Học REST" }),
   });
 
-  const patched = await fetch(url + "/1", {
-    method: "PATCH",
-    headers: json,
-    body: JSON.stringify({ done: true }),
-  });
-  assert.equal(patched.status, 200);
+  const patch = (path: string, body: unknown) =>
+    fetch(url + path, {
+      method: "PATCH",
+      headers: json,
+      body: JSON.stringify(body),
+    });
 
-  const found = await fetch(url + "/1");
-  assert.deepEqual(await found.json(), {
-    id: 1,
-    title: "Học cookie",
-    done: true,
-  });
+  const res = await patch("/1", { done: true });
+  assert.equal(res.status, 200);
+  const task = await res.json();
+  assert.equal(task.done, true);
 
-  assert.equal((await fetch(url + "/999")).status, 404);
+  assert.equal((await patch("/1", { title: "" })).status, 400);
+  assert.equal((await patch("/999", { done: true })).status, 404);
 });

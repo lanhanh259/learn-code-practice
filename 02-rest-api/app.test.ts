@@ -35,4 +35,18 @@ test("xóa việc", async (t) => {
 
   const res = await fetch(url + "/1", { method: "DELETE" });
   assert.equal(res.status, 204);
+
+  // id sai thì 400
+  const bad = await fetch(
+    url + "/abc",
+    { method: "DELETE" },
+  );
+  assert.equal(bad.status, 400);
+
+  // id không tồn tại thì 404
+  const missing = await fetch(
+    url + "/999",
+    { method: "DELETE" },
+  );
+  assert.equal(missing.status, 404);
 });

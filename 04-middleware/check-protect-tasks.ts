@@ -67,7 +67,7 @@ test("mọi /tasks cần đăng nhập, /login và /logout vẫn mở", async (t
     "POST /logout không có cookie vẫn phải trả 204 (đừng gắn requireAuth vào /logout)",
   );
 
-  // Đã đăng nhập: /tasks chạy như bài 2
+  // Đã đăng nhập: /tasks chạy như trước khi có requireAuth
   const created = (await call(`${base}/tasks`, {
     method: "POST",
     headers: auth,
@@ -99,7 +99,7 @@ test("mọi /tasks cần đăng nhập, /login và /logout vẫn mở", async (t
     "đã đăng nhập thì DELETE /tasks/:id trả 204",
   );
 
-  // /me vẫn chạy như bài 3
+  // /me vẫn chạy như ở bài “Tôi là ai”
   assert.equal((await call(`${base}/me`, { headers: auth }))!.status, 200);
 
   // Đăng xuất xong thì session cũ không còn dùng được

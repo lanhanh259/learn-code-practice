@@ -123,6 +123,10 @@ export function createApp() {
   async function tasksRoutes(req: IncomingMessage, res: ServerResponse) {
     const { method } = req;
     const pathname = getPathname(req);
+    // Cắt đường dẫn ở mỗi dấu "/": "/tasks/5" thành ["", "tasks", "5"]
+    const parts = pathname.split("/");
+    // Đúng dạng /tasks/<id>. "/tasks" hay "/tasks/1/abc" thì không khớp
+    const isItem = parts.length === 3 && parts[1] === "tasks";
 
     if (method === "GET" && pathname === "/tasks") {
       return send(res, 200, tasks);
@@ -144,9 +148,9 @@ export function createApp() {
       return send(res, 201, task);
     }
 
-    // Route DELETE: đã viết ở bài 1
-    if (method === "DELETE" && pathname.startsWith("/tasks/")) {
-      const rawId = pathname.split("/")[2];
+    // Route DELETE: đã viết ở bài “Id trên đường dẫn”
+    if (method === "DELETE" && isItem) {
+      const rawId = parts[2];
       const id = IdSchema.safeParse(rawId);
       if (!id.success) {
         return send(res, 400, { error: "id không hợp lệ" });
@@ -163,9 +167,9 @@ export function createApp() {
       return;
     }
 
-    // Route GET một việc: đã viết ở bài 2
-    if (method === "GET" && pathname.startsWith("/tasks/")) {
-      const rawId = pathname.split("/")[2];
+    // Route GET một việc: đã viết ở bài “REST API”
+    if (method === "GET" && isItem) {
+      const rawId = parts[2];
       const id = IdSchema.safeParse(rawId);
       if (!id.success) {
         return send(res, 400, { error: "id không hợp lệ" });
@@ -179,9 +183,9 @@ export function createApp() {
       return send(res, 200, task);
     }
 
-    // Route PATCH: đã viết ở bài 2
-    if (method === "PATCH" && pathname.startsWith("/tasks/")) {
-      const rawId = pathname.split("/")[2];
+    // Route PATCH: đã viết ở bài “PATCH”
+    if (method === "PATCH" && isItem) {
+      const rawId = parts[2];
       const id = IdSchema.safeParse(rawId);
       if (!id.success) {
         return send(res, 400, { error: "id không hợp lệ" });
@@ -251,7 +255,7 @@ export function createApp() {
       return send(res, 200, { username }, { "Set-Cookie": cookie });
     }
 
-    // Route GET /me: đã viết ở bài 3
+    // Route GET /me: đã viết ở bài “Tôi là ai”
     if (method === "GET" && pathname === "/me") {
       const username = getSession(req);
       if (username === undefined) {
@@ -260,7 +264,7 @@ export function createApp() {
       return send(res, 200, { username });
     }
 
-    // Route POST /logout: đã viết ở bài 3
+    // Route POST /logout: đã viết ở bài “Đăng xuất”
     if (method === "POST" && pathname === "/logout") {
       const sid = parseCookies(req.headers.cookie).sid;
       if (sid !== undefined) {

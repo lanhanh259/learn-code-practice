@@ -67,10 +67,23 @@ test("PATCH /tasks/:id", async (t) => {
     "dữ liệu sau khi sửa phải được lưu, và việc khác không bị đổi",
   );
 
+  const missing = (await patch(999, JSON.stringify({ done: true })))!;
+  assert.equal(missing.status, 404, "không tồn tại thì trả 404");
   assert.equal(
-    (await patch(999, JSON.stringify({ done: true })))!.status,
+    typeof ((await missing.json()) as { error?: unknown }).error,
+    "string",
+    "body lỗi phải có dạng { error: \"...\" }",
+  );
+
+  assert.equal(
+    (await patch(999, JSON.stringify({ title: "" })))!.status,
     404,
-    "không tồn tại thì trả 404",
+    "không có việc thì trả 404 trước khi xét body: kiểm id, tìm việc, rồi mới kiểm body",
+  );
+  assert.equal(
+    (await patch("1/abc", JSON.stringify({ done: true })))!.status,
+    404,
+    "/tasks/1/abc không phải đường dẫn của một việc thì trả 404 (dùng isItem)",
   );
 
   for (const bad of ["abc", "0"]) {

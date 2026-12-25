@@ -41,6 +41,10 @@ export function createApp() {
     const { method } = req;
     // req.url có thể kèm query string (?a=1), nên chỉ so phần pathname
     const { pathname } = new URL(req.url ?? "/", "http://localhost");
+    // Cắt đường dẫn ở mỗi dấu "/": "/tasks/5" thành ["", "tasks", "5"]
+    const parts = pathname.split("/");
+    // Đúng dạng /tasks/<id>. "/tasks" hay "/tasks/1/abc" thì không khớp
+    const isItem = parts.length === 3 && parts[1] === "tasks";
 
     if (method === "GET" && pathname === "/tasks") {
       return send(res, 200, tasks);
@@ -62,9 +66,9 @@ export function createApp() {
       return send(res, 201, task);
     }
 
-    // Route DELETE: đã viết ở bài 1
-    if (method === "DELETE" && pathname.startsWith("/tasks/")) {
-      const rawId = pathname.split("/")[2];
+    // Route DELETE: đã viết ở bài “Id trên đường dẫn”
+    if (method === "DELETE" && isItem) {
+      const rawId = parts[2];
       const id = IdSchema.safeParse(rawId);
       if (!id.success) {
         return send(res, 400, { error: "id không hợp lệ" });

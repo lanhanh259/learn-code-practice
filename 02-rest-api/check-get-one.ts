@@ -42,6 +42,18 @@ test("GET /tasks/:id", async (t) => {
 
   assert.equal((await get(999))!.status, 404, "không tồn tại thì trả 404");
 
+  const missing = (await get(999))!;
+  assert.equal(
+    typeof ((await missing.json()) as { error?: unknown }).error,
+    "string",
+    "body lỗi phải có dạng { error: \"...\" }",
+  );
+  assert.equal(
+    (await get("1/abc"))!.status,
+    404,
+    "/tasks/1/abc không phải đường dẫn của một việc thì trả 404 (dùng isItem)",
+  );
+
   for (const bad of ["abc", "0", "-1", "1.5"]) {
     assert.equal(
       (await get(bad))!.status,

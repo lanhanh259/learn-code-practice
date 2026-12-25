@@ -1,0 +1,12 @@
+{
+  "name": "first-cookie",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch server.ts",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5"
+  }
+}

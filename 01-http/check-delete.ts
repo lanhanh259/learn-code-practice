@@ -30,9 +30,15 @@ test("DELETE /tasks/:id", async (t) => {
   // Chỉ method DELETE mới được xóa
   await call(`${url}/1`);
   await call(`${url}/1`, { method: "POST" });
-  assert.equal((await list()).length, 2, "GET hoặc POST /tasks/1 không được xóa công việc");
+  await call(`${url}/1`, { method: "PUT" });
+  assert.equal((await list()).length, 2, "GET, POST hoặc PUT /tasks/1 không được xóa công việc");
 
-  assert.equal((await del(1))!.status, 204, "xóa được thì trả 204");
+  const long = (await del("1/abc"))!.status;
+  assert.equal(long, 404, `DELETE /tasks/1/abc phải trả 404, đang trả ${long}: route chỉ nhận đúng /tasks/<id>`);
+  assert.equal((await list()).length, 2, "DELETE /tasks/1/abc không được xóa công việc");
+
+  const first = (await del(1))!.status;
+  assert.equal(first, 204, `xóa được thì trả 204, đang trả ${first}. Ra 400 thì xem z.coerce, ra 404 thì xem chỗ viết route`);
   assert.deepEqual(await list(), [{ id: 2, title: "Hai" }], "chỉ xóa đúng công việc có id đó");
 
   assert.equal((await del(1))!.status, 404, "đã xóa rồi thì trả 404");
